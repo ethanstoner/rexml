@@ -44,7 +44,9 @@ module REXML
         else
           @reference = false
         end
-        if stream[2] =~ /SYSTEM|PUBLIC/
+        # An internal entity has only a value here, and that value may contain
+        # the words SYSTEM and PUBLIC.
+        if stream.size > 3 and /\A(?:SYSTEM|PUBLIC)\z/.match?(stream[2])
           @external = stream[2]
           if @external == 'SYSTEM'
             @ref = stream[3]

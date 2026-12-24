@@ -96,6 +96,25 @@ module REXMLTests
       end
     end
 
+    def test_value_with_external_id_keywords
+      source = <<~XML.chomp
+        <!DOCTYPE r [
+        <!ENTITY os "OPERATING SYSTEM">
+        <!ENTITY house "PUBLIC house">
+        <!ENTITY % id "SYSTEM">
+        ]><r os='&os;'>&house;</r>
+      XML
+      doc = REXML::Document.new(source)
+
+      assert_equal(["OPERATING SYSTEM", nil],
+                   [doc.doctype.entities["os"].value, doc.doctype.entities["os"].external])
+      assert_equal(["SYSTEM", nil],
+                   [doc.doctype.entities["id"].value, doc.doctype.entities["id"].external])
+      assert_equal("OPERATING SYSTEM", doc.root.attributes["os"])
+      assert_equal("PUBLIC house", doc.root.text)
+      assert_equal(source, doc.to_s)
+    end
+
     def test_replace_entities
       source = "<!DOCTYPE blah [\n<!ENTITY foo \"bar\">\n]><a>&foo;</a>"
       doc = REXML::Document.new(source)

@@ -62,6 +62,22 @@ module REXMLTests
       end
     end
 
+    def test_entity_value_with_external_id_keywords
+      source = <<-XML
+<!DOCTYPE r [
+<!ENTITY os "OPERATING SYSTEM">
+<!ENTITY house "PUBLIC house">
+]>
+<r>&os; &house;</r>
+      XML
+      parser = REXML::Parsers::PullParser.new(source)
+      texts = []
+      parser.each do |event|
+        texts << event[1] if event.text?
+      end
+      assert_equal("OPERATING SYSTEM PUBLIC house", texts.join.strip)
+    end
+
     def test_character_references
       source = '<root><a>&#65;</a><b>&#x42;</b></root>'
       parser = REXML::Parsers::PullParser.new( source )
