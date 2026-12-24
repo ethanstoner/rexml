@@ -396,6 +396,39 @@ Last 80 unconsumed characters:
       assert_equal "onetwothree", string
     end
 
+    def test_insert_before_moves_child_of_same_parent
+      doc = Document.new("<r><a/><b/><c/><d/></r>")
+      a, b, c, d = doc.root.children
+
+      doc.root.insert_before(c, a)
+      assert_equal("<r><b/><a/><c/><d/></r>", doc.to_s)
+      doc.root.insert_before(b, d)
+      assert_equal("<r><d/><b/><a/><c/></r>", doc.to_s)
+      doc.root.insert_before("c", d)
+      assert_equal("<r><b/><a/><d/><c/></r>", doc.to_s)
+      a.previous_sibling = b
+      assert_equal("<r><b/><a/><d/><c/></r>", doc.to_s)
+      c.previous_sibling = c
+      assert_equal("<r><b/><a/><d/><c/></r>", doc.to_s)
+    end
+
+    def test_insert_after_moves_child_of_same_parent
+      doc = Document.new("<r><a/><b/><c/><d/></r>")
+      a, b, c, d = doc.root.children
+
+      doc.root.insert_after(d, a)
+      assert_equal([b, c, d, a], doc.root.children)
+      assert_equal("<r><b/><c/><d/><a/></r>", doc.to_s)
+      doc.root.insert_after(b, d)
+      assert_equal("<r><b/><d/><c/><a/></r>", doc.to_s)
+      doc.root.insert_after("c", b)
+      assert_equal("<r><d/><c/><b/><a/></r>", doc.to_s)
+      a.next_sibling = d
+      assert_equal("<r><c/><b/><a/><d/></r>", doc.to_s)
+      d.next_sibling = d
+      assert_equal("<r><c/><b/><a/><d/></r>", doc.to_s)
+    end
+
     # The Source classes are tested extensively throughout the test suite
     def test_source
       # Testing string source
